@@ -7,6 +7,7 @@ require('dotenv').config();
 const db = require('./db');
 
 const app = express();
+const validRefillPortions = [25, 50, 75, 100];
 const PORT = process.env.PORT || 5000;
 
 const inkTypeByModel = [
@@ -159,7 +160,11 @@ app.post('/api/refills', async (req, res) => {
 app.put('/api/refills/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const { nama, departement, warna, tanggal_terakhir, catatan, updated_by } = req.body;
+    const { nama, departement, warna, tanggal_terakhir, catatan, updated_by, porsi_isi } = req.body;
+
+    if (porsi_isi !== undefined && porsi_isi !== null && !validRefillPortions.includes(porsi_isi)) {
+      return res.status(400).json({ success: false, message: 'Porsi isi ulang tidak valid.' });
+    }
 
     // Ambil data lama
     const oldRows = await db.query('SELECT * FROM printer_refills WHERE id = $1', [id]);
@@ -182,12 +187,11 @@ app.put('/api/refills/:id', async (req, res) => {
     `;
     await db.query(sql, [newName, newDept, newPrinter, newWarna, newDate, newCatatan, id]);
 
-    if (getDateKey(oldData.tanggal_terakhir) !== getDateKey(newDate)) {
-      await db.query('INSERT INTO refill_history (refill_id, nama, tanggal_refill) VALUES ($1, $2, $3)', [
-        id,
-        updated_by || newName,
-        newDate,
-      ]);
+    if (getDateKey(oldData.tanggal_terakhir) !== getDateKey(newDate) || porsi_isi !== undefined) {
+      await db.query(
+        'INSERT INTO refill_history (refill_id, nama, tanggal_refill, porsi_isi) VALUES ($1, $2, $3, $4)',
+        [id, updated_by || newName, newDate, porsi_isi ?? null]
+      );
     }
 
     res.json({

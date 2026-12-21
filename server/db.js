@@ -161,9 +161,13 @@ async function initDb() {
         refill_id INT REFERENCES printer_refills(id) ON DELETE CASCADE,
         nama VARCHAR(255),
         tanggal_refill DATE NOT NULL,
+        porsi_isi SMALLINT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
+    await pool.query(
+      'ALTER TABLE refill_history ADD COLUMN IF NOT EXISTS porsi_isi SMALLINT'
+    );
     await pool.query(
       'ALTER TABLE printer_refills ALTER COLUMN tanggal_terakhir DROP NOT NULL'
     );

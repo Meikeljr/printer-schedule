@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS refill_history (
     refill_id INT REFERENCES printer_refills(id) ON DELETE CASCADE,
     nama VARCHAR(255),
     tanggal_refill DATE NOT NULL,
+    porsi_isi SMALLINT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

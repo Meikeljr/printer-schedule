@@ -27,6 +27,13 @@ const inkTypeOptions = [
   { value: 'Brother LC400 / LC77XL', models: 'Brother MFC-J6710DW' },
 ];
 
+const refillPortionOptions = [
+  { value: 25, label: '1/4 (25%)' },
+  { value: 50, label: '1/2 (50%)' },
+  { value: 75, label: '3/4 (75%)' },
+  { value: 100, label: 'Penuh (100%)' },
+];
+
 function normalizeGroupValue(value) {
   return String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
 }
@@ -136,6 +143,7 @@ export default function App() {
   const [historyData, setHistoryData] = useState([]);
   const [refillItem, setRefillItem] = useState(null);
   const [refillDate, setRefillDate] = useState(getTodayDate());
+  const [refillPortion, setRefillPortion] = useState(100);
   const [savingRefill, setSavingRefill] = useState(false);
 
   // Form State
@@ -158,7 +166,15 @@ export default function App() {
     setLoading(true);
     try {
       const response = await fetch('/api/refills');
-      const resData = await response.json();
+      let resData;
+      try {
+        resData = await response.json();
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        throw new Error(
+          `Server mengirim respons kosong atau JSON tidak valid (HTTP ${response.status}). Pastikan backend API berjalan.`
+        );
+      }
 
       if (response.ok && resData.success) {
         setRefills(resData.data);
@@ -225,6 +241,7 @@ export default function App() {
   const handleQuickRefill = (item) => {
     setRefillItem(item);
     setRefillDate(getTodayDate());
+    setRefillPortion(100);
   };
 
   const saveRefillDate = async (event) => {
@@ -238,6 +255,7 @@ export default function App() {
         body: JSON.stringify({
           ...refillItem,
           tanggal_terakhir: refillDate,
+          porsi_isi: refillPortion,
         }),
       });
       const data = await response.json();
@@ -1004,6 +1022,20 @@ export default function App() {
             </div>
             <form onSubmit={saveRefillDate}>
               <div className="form-group">
+                <label htmlFor="refill-portion">Porsi tinta yang ditambahkan</label>
+                <select
+                  id="refill-portion"
+                  className="form-input"
+                  required
+                  value={refillPortion}
+                  onChange={(event) => setRefillPortion(Number(event.target.value))}
+                >
+                  {refillPortionOptions.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
                 <label htmlFor="refill-date">Tanggal isi ulang</label>
                 <input
                   id="refill-date"
@@ -1316,6 +1348,7 @@ export default function App() {
                       <div className="history-entry">
                         <strong>{formatHistoryDate(h.tanggal_refill)}</strong>
                         <span>Nama: {h.nama || editingItem.nama}</span>
+                        <span>Porsi: {refillPortionOptions.find((option) => option.value === Number(h.porsi_isi))?.label || 'Tidak tercatat'}</span>
                       </div>
                       <span className="history-interval">
                         {interval === null ? 'Catatan pertama' : `${interval} hari dari sebelumnya`}
