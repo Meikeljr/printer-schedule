@@ -190,7 +190,7 @@ app.put('/api/refills/:id', async (req, res) => {
     if (getDateKey(oldData.tanggal_terakhir) !== getDateKey(newDate) || porsi_isi !== undefined) {
       await db.query(
         'INSERT INTO refill_history (refill_id, nama, tanggal_refill, porsi_isi) VALUES ($1, $2, $3, $4)',
-        [id, updated_by || newName, newDate, porsi_isi ?? null]
+        [id, updated_by || newName, newDate, porsi_isi ?? 100]
       );
     }
 
