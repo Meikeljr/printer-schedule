@@ -5,8 +5,10 @@ const path = require('path');
 const fs = require('fs');
 require('dotenv').config();
 const db = require('./db');
+const { router: authRouter, requireAuth } = require('./auth');
 
 const app = express();
+app.set('trust proxy', 1);
 const validRefillPortions = [25, 50, 75, 100];
 const PORT = process.env.PORT || 5000;
 
@@ -70,6 +72,8 @@ function processRefillItem(item) {
   };
 }
 
+app.use('/api/auth', authRouter);
+
 app.get('/api/health', async (req, res) => {
   try {
     await db.query('SELECT 1');
@@ -79,6 +83,8 @@ app.get('/api/health', async (req, res) => {
     res.status(500).json({ success: false, message: 'Database tidak dapat diakses.' });
   }
 });
+
+app.use('/api', requireAuth);
 
 // 1. GET /api/refills - Mengambil semua data isi ulang
 app.get('/api/refills', async (req, res) => {

@@ -19,7 +19,10 @@ import {
   ArrowDown,
   ArrowDownUp,
   ArrowUp,
+  LogOut,
+  Lock,
 } from 'lucide-react';
+import Login from './Login.jsx';
 
 const inkTypeOptions = [
   { value: 'Epson 664', models: 'L110, L120, L360' },
@@ -112,9 +115,30 @@ function getColorClass(color) {
 }
 
 export default function App() {
+  const [authStatus, setAuthStatus] = useState('checking');
+  const [sessionUser, setSessionUser] = useState('');
   const [refills, setRefills] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/me')
+      .then(async (res) => {
+        if (!active) return;
+        if (res.ok) {
+          const data = await res.json();
+          setSessionUser(data.username || '');
+          setAuthStatus('authenticated');
+        } else {
+          setAuthStatus('guest');
+        }
+      })
+      .catch(() => {
+        if (active) setAuthStatus('guest');
+      });
+    return () => { active = false; };
+  }, []);
 
   // Filters
   const [search, setSearch] = useState('');
@@ -166,6 +190,11 @@ export default function App() {
     setLoading(true);
     try {
       const response = await fetch('/api/refills');
+      if (response.status === 401) {
+        setAuthStatus('guest');
+        setLoading(false);
+        return;
+      }
       let resData;
       try {
         resData = await response.json();
@@ -191,8 +220,18 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    if (authStatus === 'authenticated') fetchData();
+  }, [authStatus, fetchData]);
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } finally {
+      setRefills([]);
+      setSessionUser('');
+      setAuthStatus('guest');
+    }
+  };
 
   useEffect(() => {
     if (!showFormModal && !showImportModal && !showHistoryModal && !showPicEditModal && !refillItem) return undefined;
@@ -592,6 +631,25 @@ export default function App() {
     });
   };
 
+  if (authStatus === 'checking') {
+    return (
+      <main className="login-page">
+        <div className="login-loading"><Lock size={20} /> Memeriksa sesi...</div>
+      </main>
+    );
+  }
+
+  if (authStatus !== 'authenticated') {
+    return (
+      <Login
+        onSuccess={(username) => {
+          setSessionUser(username);
+          setAuthStatus('authenticated');
+        }}
+      />
+    );
+  }
+
   return (
     <div className="app-container">
       {/* Header Section */}
@@ -646,6 +704,13 @@ export default function App() {
             }}
           >
             <Plus size={18} /> Tambah Data
+          </button>
+          <button
+            className="btn btn-secondary"
+            onClick={handleLogout}
+            title={sessionUser ? `Masuk sebagai ${sessionUser}` : 'Keluar'}
+          >
+            <LogOut size={18} /> Keluar
           </button>
         </div>
       </header>

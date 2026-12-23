@@ -65,6 +65,24 @@ Aplikasi tersedia di `http://localhost:3000`. Frontend development meneruskan pe
 
 ---
 
+## 🔐 Login dan Keamanan
+
+Semua endpoint `/api` (kecuali `/api/health` dan `/api/auth/login`) wajib login. Atur kredensial admin melalui environment variable backend:
+
+```env
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=<password-kuat>
+SESSION_SECRET=<string-acak-panjang>
+```
+
+- Sesi disimpan pada cookie `HttpOnly`, `SameSite=Lax`, dan `Secure` saat diakses lewat HTTPS, berlaku 8 jam.
+- Password diverifikasi dengan `scrypt` dan perbandingan waktu-konstan.
+- Percobaan login dibatasi 5 kali gagal per 15 menit per alamat IP.
+- Jika `ADMIN_PASSWORD` belum diatur, login ditolak (aplikasi tidak terbuka tanpa autentikasi).
+- Di Render, isi `ADMIN_PASSWORD` pada Environment (dan biarkan `SESSION_SECRET` dibuat otomatis oleh blueprint). Frontend menampilkan halaman login dan tombol **Keluar**.
+
+---
+
 ## 📊 Data Printer dan Impor Excel
 
 Workbook contoh tersedia di `Sampel_data_printer.xlsx`. Daftar awal yang digunakan backend disimpan di:
