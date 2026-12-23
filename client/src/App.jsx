@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+// Ikon Lucide dipakai hanya untuk aksi dengan makna literal (printer, PIC,
+// departemen, waktu, riwayat, edit, hapus, impor, ekspor) agar kontrol mudah dikenali.
 import {
   Printer,
   Plus,
@@ -764,6 +766,7 @@ export default function App() {
             <input
               type="text"
               placeholder="Cari nama PIC, departemen, atau jenis tinta..."
+              aria-label="Cari nama PIC, departemen, atau jenis tinta"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -773,6 +776,7 @@ export default function App() {
             {/* Dept Filter */}
             <select
               className="select-input"
+              aria-label="Filter departemen"
               value={deptFilter}
               onChange={(e) => setDeptFilter(e.target.value)}
             >
@@ -793,6 +797,7 @@ export default function App() {
             </select>
             <select
               className="select-input"
+              aria-label="Filter warna tinta"
               value={colorFilter}
               onChange={(e) => setColorFilter(e.target.value)}
             >
@@ -1006,9 +1011,9 @@ export default function App() {
                                     </div>
                                     <div className="action-group detail-actions">
                                       <button className="btn btn-success btn-sm" onClick={() => handleQuickRefill(item)}><RefreshCw size={13} /> Isi Ulang</button>
-                                      <button className="btn btn-secondary btn-sm" onClick={() => handleShowHistory(item)} title="Riwayat isi ulang"><History size={14} /></button>
-                                      <button className="btn btn-secondary btn-sm" onClick={() => openEditModal(item)} title="Edit data warna"><Edit2 size={14} /></button>
-                                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(item.id)} title="Hapus data warna"><Trash2 size={14} /></button>
+                                      <button className="btn btn-secondary btn-sm" onClick={() => handleShowHistory(item)} title="Riwayat isi ulang" aria-label={`Riwayat isi ulang ${item.warna}`}><History size={14} aria-hidden="true" /></button>
+                                      <button className="btn btn-secondary btn-sm" onClick={() => openEditModal(item)} title="Edit data warna" aria-label={`Edit data ${item.warna}`}><Edit2 size={14} aria-hidden="true" /></button>
+                                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(item.id)} title="Hapus data warna" aria-label={`Hapus data ${item.warna}`}><Trash2 size={14} aria-hidden="true" /></button>
                                     </div>
                                   </article>
                                 );
@@ -1201,8 +1206,9 @@ export default function App() {
 
             <form onSubmit={handleSubmitForm}>
               <div className="form-group">
-                <label>Nama PIC (Petugas / Pengguna)</label>
+                <label htmlFor="printer-nama">Nama PIC (Petugas / Pengguna)</label>
                 <input
+                  id="printer-nama"
                   type="text"
                   className="form-input"
                   required
@@ -1214,8 +1220,9 @@ export default function App() {
 
               <div className="form-row">
                 <div className="form-group">
-                  <label>Departemen</label>
+                  <label htmlFor="printer-departement">Departemen</label>
                   <input
+                    id="printer-departement"
                     type="text"
                     className="form-input"
                     required
@@ -1226,8 +1233,9 @@ export default function App() {
                 </div>
 
                 <div className="form-group">
-                  <label>Warna Tinta</label>
+                  <label htmlFor="printer-warna">Warna Tinta</label>
                   <select
+                    id="printer-warna"
                     className="form-input"
                     value={formData.warna}
                     onChange={(e) => setFormData({ ...formData, warna: e.target.value })}
@@ -1241,8 +1249,9 @@ export default function App() {
               </div>
 
               <div className="form-group">
-                <label>Jenis Tinta Printer</label>
+                <label htmlFor="printer-jenis">Jenis Tinta Printer</label>
                 <select
+                  id="printer-jenis"
                   className="form-input"
                   required
                   value={formData.printer}
@@ -1261,8 +1270,9 @@ export default function App() {
               </div>
 
               <div className="form-group">
-                <label>Tanggal Isi Ulang Terakhir</label>
+                <label htmlFor="printer-tanggal">Tanggal Isi Ulang Terakhir</label>
                 <input
+                  id="printer-tanggal"
                   type="date"
                   className="form-input"
                   required
@@ -1272,8 +1282,9 @@ export default function App() {
               </div>
 
               <div className="form-group">
-                <label>Catatan (Opsional)</label>
+                <label htmlFor="printer-catatan">Catatan (Opsional)</label>
                 <input
+                  id="printer-catatan"
                   type="text"
                   className="form-input"
                   placeholder="Catatan pengisian..."
@@ -1341,7 +1352,7 @@ export default function App() {
               </div>
 
               <div style={{ marginTop: '16px', padding: '12px', background: 'rgba(59, 130, 246, 0.1)', borderRadius: '10px', fontSize: '0.825rem' }}>
-                💡 Impor hanya memperbarui tanggal dan riwayat printer yang sudah terdaftar; baris yang tidak cocok atau tidak memiliki warna akan dilewati. Kolom <strong>Printer</strong> berisi kode jenis tinta (003 atau 664), sedangkan <strong>Jenis Tinta</strong> berisi warna (Hitam, Magenta, Biru, atau Kuning). Kolom <strong>ID</strong> opsional dan tidak diimpor.
+                <strong>Catatan:</strong> Impor hanya memperbarui tanggal dan riwayat printer yang sudah terdaftar; baris yang tidak cocok atau tidak memiliki warna akan dilewati. Kolom <strong>Printer</strong> berisi kode jenis tinta (003 atau 664), sedangkan <strong>Jenis Tinta</strong> berisi warna (Hitam, Magenta, Biru, atau Kuning). Kolom <strong>ID</strong> opsional dan tidak diimpor.
               </div>
 
               <div className="modal-actions">
